@@ -91,7 +91,7 @@
     </div>
   </div>
   <script>
-    const STORAGE_KEY = 'my_badges_native_v1';
+    const STORAGE_KEY = 'my_badges_app_v3';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { folders: [], badges: [] };
     let currentFolderId = null;
     let createMode = 'badge';
@@ -111,7 +111,6 @@
       const headerTitle = document.getElementById('headerTitle');
       const headerProgress = document.getElementById('headerProgress');
       const newFolderBtn = document.getElementById('newFolderBtn');
-
       container.innerHTML = '';
 
       if (currentFolderId === null) {
@@ -121,24 +120,23 @@
         headerTitle.textContent = 'Мои Бейджи';
 
         const rootBadges = state.badges.filter(b => !b.folderId);
-
         if (state.folders.length === 0 && rootBadges.length === 0) {
-          container.innerHTML = '<div class="empty-state"><div class="emoji">🏅</div><div>Пока нет ни одного бейджа.<br>Нажмите <b>«+ Бейдж»</b> или <b>«Папка»</b> снизу!</div></div>';
+          container.innerHTML = `<div class="empty-state"><div class="emoji">🏅</div><div>Пока нет ни одного бейджа.<br>Нажмите <b>«+ Бейдж»</b> или <b>«Папка»</b> снизу!</div></div>`;
           return;
         }
 
         if (state.folders.length > 0) {
-          container.innerHTML += '<div class="section-title">Папки</div><div class="grid" id="foldersGrid"></div>';
+          container.innerHTML += `<div class="section-title">Папки</div><div class="grid" id="foldersGrid"></div>`;
           const fGrid = document.getElementById('foldersGrid');
           state.folders.forEach(folder => {
-            const folderBadges = state.badges.filter(b => b.folderId === folder.id);
-            const doneCount = folderBadges.filter(b => b.done).length;
-            fGrid.appendChild(createCard(folder, 'folder', 'Progress ' + doneCount + '/' + folderBadges.length));
+            const fb = state.badges.filter(b => b.folderId === folder.id);
+            const done = fb.filter(b => b.done).length;
+            fGrid.appendChild(createCard(folder, 'folder', `Progress ${done}/${fb.length}`));
           });
         }
 
         if (rootBadges.length > 0) {
-          container.innerHTML += '<div class="section-title">Бейджи</div><div class="grid" id="badgesGrid"></div>';
+          container.innerHTML += `<div class="section-title">Бейджи</div><div class="grid" id="badgesGrid"></div>`;
           const bGrid = document.getElementById('badgesGrid');
           rootBadges.forEach(badge => bGrid.appendChild(createCard(badge, 'badge')));
         }
@@ -146,44 +144,39 @@
         const folder = state.folders.find(f => f.id === currentFolderId);
         if (!folder) return goHome();
 
-        const folderBadges = state.badges.filter(b => b.folderId === currentFolderId);
-        const doneCount = folderBadges.filter(b => b.done).length;
-        const totalCount = folderBadges.length;
-        const percent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+        const fb = state.badges.filter(b => b.folderId === currentFolderId);
+        const done = fb.filter(b => b.done).length;
+        const pct = fb.length > 0 ? Math.round((done / fb.length) * 100) : 0;
 
         backBtn.style.display = 'flex';
         newFolderBtn.style.display = 'none';
         headerTitle.textContent = folder.name;
         headerProgress.style.display = 'block';
-        document.getElementById('headerProgressText').textContent = 'Progress ' + doneCount + '/' + totalCount;
-        document.getElementById('headerProgressFill').style.width = percent + '%';
+        document.getElementById('headerProgressText').textContent = `Progress ${done}/${fb.length}`;
+        document.getElementById('headerProgressFill').style.width = `${pct}%`;
 
-        if (folderBadges.length === 0) {
-          container.innerHTML = '<div class="empty-state"><div class="emoji">📂</div><div>В этой папке пока пусто.<br>Нажмите <b>«+ Бейдж»</b>, чтобы добавить первый!</div></div>';
+        if (fb.length === 0) {
+          container.innerHTML = `<div class="empty-state"><div class="emoji">📂</div><div>В этой папке пока пусто.<br>Нажмите <b>«+ Бейдж»</b>, чтобы добавить первый!</div></div>`;
           return;
         }
 
-        container.innerHTML = '<div class="grid" id="badgesGrid"></div>';
+        container.innerHTML = `<div class="grid" id="badgesGrid"></div>`;
         const bGrid = document.getElementById('badgesGrid');
-        folderBadges.forEach(badge => bGrid.appendChild(createCard(badge, 'badge')));
+        fb.forEach(badge => bGrid.appendChild(createCard(badge, 'badge')));
       }
     }
 
     function createCard(item, type, subText = '') {
       const div = document.createElement('div');
       const isDone = type === 'badge' && item.done;
-      div.className = 'card ' + type + (isDone ? ' completed' : '');
+      div.className = `card ${type} ${isDone ? 'completed' : ''}`;
 
-      const iconHtml = item.icon.type === 'image' ? '<img src="' + item.icon.value + '" alt="" />' : item.icon.value;
-      const checkBtnHtml = type === 'badge' ? '<button class="check-btn" onclick="toggleBadge(event, '' + item.id + '')">✓</button>' : '';
-      const descHintHtml = (type === 'badge' && item.desc) ? '<div class="card-desc-hint">📝 ' + escapeHtml(item.desc) + '</div>' : '';
+      const iconHtml = item.icon.type === 'image' ? `<img src="${item.icon.value}" alt="" />` : item.icon.value;
+      const checkHtml = type === 'badge' ? `<button class="check-btn" onclick="toggleBadge(event, '${item.id}')">✓</button>` : '';
+      const delHtml = type === 'folder' ? `<button class="delete-btn" onclick="deleteFolder(event, '${item.id}')">✕</button>` : '';
+      const descHint = (type === 'badge' && item.desc) ? `<div class="card-desc-hint">📝 ${escapeHtml(item.desc)}</div>` : '';
 
-      div.innerHTML = checkBtnHtml +
-        '<button class="delete-btn" onclick="deleteItem(event, '' + type + '', '' + item.id + '')">✕</button>' +
-        '<div class="icon-box">' + iconHtml + '</div>' +
-        '<div class="card-title">' + escapeHtml(item.name) + '</div>' +
-        descHintHtml +
-        (subText ? '<div class="card-sub">' + subText + '</div>' : '');
+      div.innerHTML = `${checkHtml}${delHtml}<div class="icon-box">${iconHtml}</div><div class="card-title">${escapeHtml(item.name)}</div>${descHint}${subText ? `<div class="card-sub">${subText}</div>` : ''}`;
 
       if (type === 'folder') {
         div.onclick = () => { currentFolderId = item.id; render(); };
@@ -193,31 +186,18 @@
       return div;
     }
 
-    function toggleBadge(event, id) {
-      event.stopPropagation();
-      const badge = state.badges.find(b => b.id === id);
-      if (badge) {
-        badge.done = !badge.done;
-        saveState();
-        render();
-      }
+    function toggleBadge(e, id) {
+      e.stopPropagation();
+      const b = state.badges.find(x => x.id === id);
+      if (b) { b.done = !b.done; saveState(); render(); }
     }
 
-    function goHome() {
-      currentFolderId = null;
-      render();
-    }
+    function goHome() { currentFolderId = null; render(); }
 
-    function setupModalUI(isBadge, titleText, btnText, showDelete) {
-      document.getElementById('modalTitle').textContent = titleText;
-      document.getElementById('saveBtn').textContent = btnText;
-      document.getElementById('descGroup').style.display = isBadge ? 'block' : 'none';
-      document.getElementById('folderSelectGroup').style.display = isBadge ? 'block' : 'none';
-      document.getElementById('modalDeleteBtn').style.display = showDelete ? 'block' : 'none';
-
+    function setupEmojiStrip(list) {
       const strip = document.getElementById('emojiStrip');
       strip.innerHTML = '';
-      (isBadge ? BADGE_EMOJIS : FOLDER_EMOJIS).forEach(em => {
+      list.forEach(em => {
         const btn = document.createElement('button');
         btn.className = 'emoji-chip';
         btn.textContent = em;
@@ -226,9 +206,9 @@
       });
     }
 
-    function populateFolderSelect(selectedId) {
+    function populateFolders(selectedId) {
       const select = document.getElementById('folderSelect');
-      select.innerHTML = '<option value="">Без папки (на главный экран)</option>';
+      select.innerHTML = `<option value="">Без папки (на главный экран)</option>`;
       state.folders.forEach(f => {
         const opt = document.createElement('option');
         opt.value = f.id;
@@ -244,15 +224,19 @@
       document.getElementById('itemName').value = '';
       document.getElementById('itemDesc').value = '';
       document.getElementById('iconFile').value = '';
+      document.getElementById('modalDeleteBtn').style.display = 'none';
+      document.getElementById('saveBtn').textContent = 'Создать';
 
       const isBadge = mode === 'badge';
+      document.getElementById('modalTitle').textContent = isBadge ? 'Создать Бейдж' : 'Новая Папка';
       document.getElementById('itemName').placeholder = isBadge ? 'Название бейджа' : 'Название папки';
-      setupModalUI(isBadge, isBadge ? 'Создать Бейдж' : 'Новая Папка', 'Создать', false);
+      document.getElementById('descGroup').style.display = isBadge ? 'block' : 'none';
+      document.getElementById('folderSelectGroup').style.display = isBadge ? 'block' : 'none';
 
       selectedIcon = { type: 'emoji', value: isBadge ? '🏅' : '📁' };
       updatePreview();
-      if (isBadge) populateFolderSelect(currentFolderId);
-
+      setupEmojiStrip(isBadge ? BADGE_EMOJIS : FOLDER_EMOJIS);
+      if (isBadge) populateFolders(currentFolderId);
       document.getElementById('modalBackdrop').classList.add('open');
     }
 
@@ -262,110 +246,85 @@
 
       createMode = 'badge';
       editingBadgeId = id;
+      document.getElementById('modalTitle').textContent = 'Настройка бейджа';
       document.getElementById('itemName').value = badge.name;
       document.getElementById('itemDesc').value = badge.desc || '';
       document.getElementById('iconFile').value = '';
+      document.getElementById('descGroup').style.display = 'block';
+      document.getElementById('folderSelectGroup').style.display = 'block';
+      document.getElementById('modalDeleteBtn').style.display = 'block';
+      document.getElementById('saveBtn').textContent = 'Сохранить';
 
-      setupModalUI(true, 'Настройки бейджа', 'Сохранить', true);
-      selectedIcon = Object.assign({}, badge.icon);
+      selectedIcon = { ...badge.icon };
       updatePreview();
-      populateFolderSelect(badge.folderId);
-
+      setupEmojiStrip(BADGE_EMOJIS);
+      populateFolders(badge.folderId);
       document.getElementById('modalBackdrop').classList.add('open');
     }
 
-    function closeModal() {
-      document.getElementById('modalBackdrop').classList.remove('open');
-      editingBadgeId = null;
-    }
-
-    function closeModalOnBg(e) {
-      if (e.target.id === 'modalBackdrop') closeModal();
-    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    function closeModalOnBg(e) { if (e.target.id === 'modalBackdrop') closeModal(); }
 
     function updatePreview() {
-      const preview = document.getElementById('iconPreview');
-      if (selectedIcon.type === 'image') {
-        preview.innerHTML = '<img src="' + selectedIcon.value + '" alt="" />';
-      } else {
-        preview.textContent = selectedIcon.value;
-      }
+      const p = document.getElementById('iconPreview');
+      p.innerHTML = selectedIcon.type === 'image' ? `<img src="${selectedIcon.value}" alt="" />` : selectedIcon.value;
     }
 
-    function handleImageUpload(event) {
-      const file = event.target.files[0];
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = ev => {
         const img = new Image();
-        img.onload = function() {
+        img.onload = () => {
           const canvas = document.createElement('canvas');
-          const size = 200;
-          canvas.width = size;
-          canvas.height = size;
+          canvas.width = 200; canvas.height = 200;
           const ctx = canvas.getContext('2d');
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const min = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, 200, 200);
           selectedIcon = { type: 'image', value: canvas.toDataURL('image/jpeg', 0.8) };
           updatePreview();
         };
-        img.src = e.target.result;
+        img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
     function saveItem() {
       const name = document.getElementById('itemName').value.trim();
-      if (!name) { alert('Введите название!'); return; }
+      if (!name) return alert('Введите название!');
 
       if (createMode === 'folder') {
-        state.folders.push({ id: Date.now().toString(), name: name, icon: selectedIcon });
+        state.folders.push({ id: Date.now().toString(), name, icon: selectedIcon });
       } else {
         const desc = document.getElementById('itemDesc').value.trim();
         const folderId = document.getElementById('folderSelect').value || null;
         if (editingBadgeId) {
-          const badge = state.badges.find(b => b.id === editingBadgeId);
-          if (badge) {
-            badge.name = name;
-            badge.desc = desc;
-            badge.icon = selectedIcon;
-            badge.folderId = folderId;
-          }
+          const b = state.badges.find(x => x.id === editingBadgeId);
+          if (b) { b.name = name; b.desc = desc; b.icon = selectedIcon; b.folderId = folderId; }
         } else {
-          state.badges.push({ id: Date.now().toString(), name: name, desc: desc, icon: selectedIcon, folderId: folderId, done: false });
+          state.badges.push({ id: Date.now().toString(), name, desc, icon: selectedIcon, folderId, done: false });
         }
       }
-      saveState();
-      closeModal();
-      render();
+      saveState(); closeModal(); render();
     }
 
     function deleteFromModal() {
-      if (!editingBadgeId) return;
-      if (!confirm('Удалить этот бейдж?')) return;
+      if (!editingBadgeId || !confirm('Удалить этот бейдж?')) return;
       state.badges = state.badges.filter(b => b.id !== editingBadgeId);
-      saveState();
-      closeModal();
-      render();
+      saveState(); closeModal(); render();
     }
 
-    function deleteItem(event, type, id) {
-      event.stopPropagation();
-      if (!confirm('Удалить этот элемент?')) return;
-      if (type === 'folder') {
-        state.folders = state.folders.filter(f => f.id !== id);
-        state.badges = state.badges.filter(b => b.folderId !== id);
-      } else {
-        state.badges = state.badges.filter(b => b.id !== id);
-      }
-      saveState();
-      render();
+    function deleteFolder(e, id) {
+      e.stopPropagation();
+      if (!confirm('Удалить папку и все бейджи внутри?')) return;
+      state.folders = state.folders.filter(f => f.id !== id);
+      state.badges = state.badges.filter(b => b.folderId !== id);
+      saveState(); render();
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     render();
