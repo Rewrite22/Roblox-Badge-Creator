@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>My Badges</title>
+  <style>
+    :root { --bg: #0f172a; --surface: #1e293b; --primary: #6366f1; --success: #10b981; --danger: #ef4444; --text: #f8fafc; --text-muted: #94a3b8; --radius: 18px; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; user-select: none; }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(15,23,42,0.92); backdrop-filter: blur(10px); padding: 14px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .back-btn { background: var(--surface); border: none; color: var(--text); width: 38px; height: 38px; border-radius: 12px; font-size: 18px; display: none; align-items: center; justify-content: center; flex-shrink: 0; }
+    .header-info { flex: 1; min-width: 0; }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-progress { display: none; margin-top: 6px; }
+    .header-progress-text { font-size: 12px; font-weight: 600; color: var(--success); margin-bottom: 4px; }
+    .progress-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.25s ease; }
+    .container { padding: 16px; }
+    .section-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 8px 0 12px 4px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 24px; }
+    .card { background: var(--surface); border-radius: var(--radius); padding: 20px 12px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; border: 1.5px solid rgba(255,255,255,0.05); transition: transform 0.12s ease; }
+    .card:active { transform: scale(0.96); }
+    .card.folder { background: linear-gradient(145deg, #1e293b, #172033); border-color: rgba(99,102,241,0.25); }
+    .card.badge.completed { border-color: rgba(16,185,129,0.55); background: linear-gradient(145deg, #1e293b, #132a27); }
+    .icon-box { width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,0.25); }
+    .card.folder .icon-box { border-radius: 20px; }
+    .icon-box img { width: 100%; height: 100%; object-fit: cover; }
+    .card-title { font-size: 15px; font-weight: 600; line-height: 1.3; word-break: break-word; }
+    .card-desc-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-sub { font-size: 12px; font-weight: 600; color: var(--success); margin-top: 6px; background: rgba(16,185,129,0.12); padding: 3px 10px; border-radius: 99px; }
+    .check-btn { position: absolute; top: 8px; left: 8px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); background: rgba(15,23,42,0.55); color: transparent; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .card.badge.completed .check-btn { background: var(--success); border-color: var(--success); color: #fff; }
+    .delete-btn { position: absolute; top: 8px; right: 8px; background: rgba(15,23,42,0.65); border: none; color: var(--text-muted); width: 28px; height: 28px; border-radius: 50%; font-size: 14px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px; background: rgba(15,23,42,0.92); backdrop-filter: blur(12px); display: flex; gap: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .btn { flex: 1; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 600; color: #fff; background: var(--primary); display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn.secondary { background: var(--surface); color: var(--text); }
+    .btn.danger { background: rgba(239,68,68,0.16); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); margin-top: 10px; width: 100%; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: flex-end; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 22px 20px 28px; }
+    .modal h2 { margin: 0 0 16px; font-size: 19px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+    input[type="text"], textarea, select { width: 100%; background: var(--bg); border: 1px solid rgba(255,255,255,0.12); color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 15px; outline: none; font-family: inherit; }
+    textarea { resize: vertical; min-height: 76px; }
+    .icon-picker-row { display: flex; align-items: center; gap: 14px; }
+    .preview-circle { width: 64px; height: 64px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 30px; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.12); }
+    .preview-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .file-label { flex: 1; background: var(--bg); border: 1px dashed rgba(255,255,255,0.25); padding: 12px; border-radius: 12px; text-align: center; font-size: 14px; color: var(--text); }
+    .emoji-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 4px; }
+    .emoji-chip { background: var(--bg); border: none; border-radius: 10px; padding: 8px 10px; font-size: 20px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <button class="back-btn" id="backBtn" onclick="goHome()">←</button>
+    <div class="header-info">
+      <h1 id="headerTitle">Мои Бейджи</h1>
+      <div class="header-progress" id="headerProgress">
+        <div class="header-progress-text" id="headerProgressText">Progress 0/0</div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="headerProgressFill"></div></div>
+      </div>
+    </div>
+  </header>
+  <div class="container" id="appContent"></div>
+  <div class="bottom-bar">
+    <button class="btn secondary" id="newFolderBtn" onclick="openModal('folder')">📁 Папка</button>
+    <button class="btn" onclick="openModal('badge')">🏅 + Бейдж</button>
+  </div>
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBg(event)">
+    <div class="modal">
+      <h2 id="modalTitle">Новый бейдж</h2>
+      <div class="form-group"><label>Название</label><input type="text" id="itemName" placeholder="Например: Первый бейдж" /></div>
+      <div class="form-group" id="descGroup"><label>Описание (как получить / заметка)</label><textarea id="itemDesc" placeholder="Необязательно..."></textarea></div>
+      <div class="form-group">
+        <label>Иконка (фото из галереи или эмодзи)</label>
+        <div class="icon-picker-row">
+          <div class="preview-circle" id="iconPreview">🏅</div>
+          <label class="file-label">📷 Загрузить картинку<input type="file" id="iconFile" accept="image/*" hidden onchange="handleImageUpload(event)" /></label>
+        </div>
+        <div class="emoji-strip" id="emojiStrip"></div>
+      </div>
+      <div class="form-group" id="folderSelectGroup"><label>Папка</label><select id="folderSelect"></select></div>
+      <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Отмена</button><button class="btn" id="saveBtn" onclick="saveItem()">Создать</button></div>
+      <button class="btn danger" id="modalDeleteBtn" style="display:none;" onclick="deleteFromModal()">🗑️ Удалить бейдж</button>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = 'my_badges_native_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { folders: [], badges: [] };
+    let currentFolderId = null;
+    let createMode = 'badge';
+    let editingBadgeId = null;
+    let selectedIcon = { type: 'emoji', value: '🏅' };
+
+    const BADGE_EMOJIS = ['🏅', '🏆', '⭐', '🔥', '💎', '👑', '🚀', '🎯', '🛡️', '⚡'];
+    const FOLDER_EMOJIS = ['📁', '🎮', '🏋️', '📚', '✈️', '💼', '🎨', '🎵', '💻', '🌟'];
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      const container = document.getElementById('appContent');
+      const backBtn = document.getElementById('backBtn');
+      const headerTitle = document.getElementById('headerTitle');
+      const headerProgress = document.getElementById('headerProgress');
+      const newFolderBtn = document.getElementById('newFolderBtn');
+
+      container.innerHTML = '';
+
+      if (currentFolderId === null) {
+        backBtn.style.display = 'none';
+        headerProgress.style.display = 'none';
+        newFolderBtn.style.display = 'flex';
+        headerTitle.textContent = 'Мои Бейджи';
+
+        const rootBadges = state.badges.filter(b => !b.folderId);
+
+        if (state.folders.length === 0 && rootBadges.length === 0) {
+          container.innerHTML = '<div class="empty-state"><div class="emoji">🏅</div><div>Пока нет ни одного бейджа.<br>Нажмите <b>«+ Бейдж»</b> или <b>«Папка»</b> снизу!</div></div>';
+          return;
+        }
+
+        if (state.folders.length > 0) {
+          container.innerHTML += '<div class="section-title">Папки</div><div class="grid" id="foldersGrid"></div>';
+          const fGrid = document.getElementById('foldersGrid');
+          state.folders.forEach(folder => {
+            const folderBadges = state.badges.filter(b => b.folderId === folder.id);
+            const doneCount = folderBadges.filter(b => b.done).length;
+            fGrid.appendChild(createCard(folder, 'folder', 'Progress ' + doneCount + '/' + folderBadges.length));
+          });
+        }
+
+        if (rootBadges.length > 0) {
+          container.innerHTML += '<div class="section-title">Бейджи</div><div class="grid" id="badgesGrid"></div>';
+          const bGrid = document.getElementById('badgesGrid');
+          rootBadges.forEach(badge => bGrid.appendChild(createCard(badge, 'badge')));
+        }
+      } else {
+        const folder = state.folders.find(f => f.id === currentFolderId);
+        if (!folder) return goHome();
+
+        const folderBadges = state.badges.filter(b => b.folderId === currentFolderId);
+        const doneCount = folderBadges.filter(b => b.done).length;
+        const totalCount = folderBadges.length;
+        const percent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+        backBtn.style.display = 'flex';
+        newFolderBtn.style.display = 'none';
+        headerTitle.textContent = folder.name;
+        headerProgress.style.display = 'block';
+        document.getElementById('headerProgressText').textContent = 'Progress ' + doneCount + '/' + totalCount;
+        document.getElementById('headerProgressFill').style.width = percent + '%';
+
+        if (folderBadges.length === 0) {
+          container.innerHTML = '<div class="empty-state"><div class="emoji">📂</div><div>В этой папке пока пусто.<br>Нажмите <b>«+ Бейдж»</b>, чтобы добавить первый!</div></div>';
+          return;
+        }
+
+        container.innerHTML = '<div class="grid" id="badgesGrid"></div>';
+        const bGrid = document.getElementById('badgesGrid');
+        folderBadges.forEach(badge => bGrid.appendChild(createCard(badge, 'badge')));
+      }
+    }
+
+    function createCard(item, type, subText = '') {
+      const div = document.createElement('div');
+      const isDone = type === 'badge' && item.done;
+      div.className = 'card ' + type + (isDone ? ' completed' : '');
+
+      const iconHtml = item.icon.type === 'image' ? '<img src="' + item.icon.value + '" alt="" />' : item.icon.value;
+      const checkBtnHtml = type === 'badge' ? '<button class="check-btn" onclick="toggleBadge(event, '' + item.id + '')">✓</button>' : '';
+      const descHintHtml = (type === 'badge' && item.desc) ? '<div class="card-desc-hint">📝 ' + escapeHtml(item.desc) + '</div>' : '';
+
+      div.innerHTML = checkBtnHtml +
+        '<button class="delete-btn" onclick="deleteItem(event, '' + type + '', '' + item.id + '')">✕</button>' +
+        '<div class="icon-box">' + iconHtml + '</div>' +
+        '<div class="card-title">' + escapeHtml(item.name) + '</div>' +
+        descHintHtml +
+        (subText ? '<div class="card-sub">' + subText + '</div>' : '');
+
+      if (type === 'folder') {
+        div.onclick = () => { currentFolderId = item.id; render(); };
+      } else {
+        div.onclick = () => openEditBadge(item.id);
+      }
+      return div;
+    }
+
+    function toggleBadge(event, id) {
+      event.stopPropagation();
+      const badge = state.badges.find(b => b.id === id);
+      if (badge) {
+        badge.done = !badge.done;
+        saveState();
+        render();
+      }
+    }
+
+    function goHome() {
+      currentFolderId = null;
+      render();
+    }
+
+    function setupModalUI(isBadge, titleText, btnText, showDelete) {
+      document.getElementById('modalTitle').textContent = titleText;
+      document.getElementById('saveBtn').textContent = btnText;
+      document.getElementById('descGroup').style.display = isBadge ? 'block' : 'none';
+      document.getElementById('folderSelectGroup').style.display = isBadge ? 'block' : 'none';
+      document.getElementById('modalDeleteBtn').style.display = showDelete ? 'block' : 'none';
+
+      const strip = document.getElementById('emojiStrip');
+      strip.innerHTML = '';
+      (isBadge ? BADGE_EMOJIS : FOLDER_EMOJIS).forEach(em => {
+        const btn = document.createElement('button');
+        btn.className = 'emoji-chip';
+        btn.textContent = em;
+        btn.onclick = () => { selectedIcon = { type: 'emoji', value: em }; updatePreview(); };
+        strip.appendChild(btn);
+      });
+    }
+
+    function populateFolderSelect(selectedId) {
+      const select = document.getElementById('folderSelect');
+      select.innerHTML = '<option value="">Без папки (на главный экран)</option>';
+      state.folders.forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f.id;
+        opt.textContent = f.name;
+        if (f.id === selectedId) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function openModal(mode) {
+      createMode = mode;
+      editingBadgeId = null;
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemDesc').value = '';
+      document.getElementById('iconFile').value = '';
+
+      const isBadge = mode === 'badge';
+      document.getElementById('itemName').placeholder = isBadge ? 'Название бейджа' : 'Название папки';
+      setupModalUI(isBadge, isBadge ? 'Создать Бейдж' : 'Новая Папка', 'Создать', false);
+
+      selectedIcon = { type: 'emoji', value: isBadge ? '🏅' : '📁' };
+      updatePreview();
+      if (isBadge) populateFolderSelect(currentFolderId);
+
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function openEditBadge(id) {
+      const badge = state.badges.find(b => b.id === id);
+      if (!badge) return;
+
+      createMode = 'badge';
+      editingBadgeId = id;
+      document.getElementById('itemName').value = badge.name;
+      document.getElementById('itemDesc').value = badge.desc || '';
+      document.getElementById('iconFile').value = '';
+
+      setupModalUI(true, 'Настройки бейджа', 'Сохранить', true);
+      selectedIcon = Object.assign({}, badge.icon);
+      updatePreview();
+      populateFolderSelect(badge.folderId);
+
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      editingBadgeId = null;
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    function updatePreview() {
+      const preview = document.getElementById('iconPreview');
+      if (selectedIcon.type === 'image') {
+        preview.innerHTML = '<img src="' + selectedIcon.value + '" alt="" />';
+      } else {
+        preview.textContent = selectedIcon.value;
+      }
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 200;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          selectedIcon = { type: 'image', value: canvas.toDataURL('image/jpeg', 0.8) };
+          updatePreview();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveItem() {
+      const name = document.getElementById('itemName').value.trim();
+      if (!name) { alert('Введите название!'); return; }
+
+      if (createMode === 'folder') {
+        state.folders.push({ id: Date.now().toString(), name: name, icon: selectedIcon });
+      } else {
+        const desc = document.getElementById('itemDesc').value.trim();
+        const folderId = document.getElementById('folderSelect').value || null;
+        if (editingBadgeId) {
+          const badge = state.badges.find(b => b.id === editingBadgeId);
+          if (badge) {
+            badge.name = name;
+            badge.desc = desc;
+            badge.icon = selectedIcon;
+            badge.folderId = folderId;
+          }
+        } else {
+          state.badges.push({ id: Date.now().toString(), name: name, desc: desc, icon: selectedIcon, folderId: folderId, done: false });
+        }
+      }
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function deleteFromModal() {
+      if (!editingBadgeId) return;
+      if (!confirm('Удалить этот бейдж?')) return;
+      state.badges = state.badges.filter(b => b.id !== editingBadgeId);
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function deleteItem(event, type, id) {
+      event.stopPropagation();
+      if (!confirm('Удалить этот элемент?')) return;
+      if (type === 'folder') {
+        state.folders = state.folders.filter(f => f.id !== id);
+        state.badges = state.badges.filter(b => b.folderId !== id);
+      } else {
+        state.badges = state.badges.filter(b => b.id !== id);
+      }
+      saveState();
+      render();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    render();
+  </script>
+</body>
+</html>

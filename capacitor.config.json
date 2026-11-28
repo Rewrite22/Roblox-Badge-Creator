@@ -1,0 +1,6 @@
+{
+  "appId": "com.rewrite22.badges",
+  "appName": "Badges",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
