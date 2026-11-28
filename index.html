@@ -10,21 +10,17 @@
     :root {
       --bg: #0f172a;
       --surface: #1e293b;
-      --surface-hover: #334155;
       --primary: #6366f1;
-      --primary-hover: #4f46e5;
+      --success: #10b981;
       --text: #f8fafc;
       --text-muted: #94a3b8;
-      --danger: #ef4444;
       --radius: 18px;
     }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
     body {
       margin: 0;
       background-color: var(--bg);
@@ -32,20 +28,18 @@
       padding-bottom: 90px;
       user-select: none;
     }
-
     header {
       position: sticky;
       top: 0;
       z-index: 10;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(10px);
-      padding: 16px 20px;
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       gap: 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
-
     .back-btn {
       background: var(--surface);
       border: none;
@@ -57,23 +51,46 @@
       display: none;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      flex-shrink: 0;
     }
-
+    .header-info {
+      flex: 1;
+      min-width: 0;
+    }
     header h1 {
       margin: 0;
       font-size: 20px;
       font-weight: 700;
-      flex: 1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
+    .header-progress {
+      display: none;
+      margin-top: 6px;
+    }
+    .header-progress-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      margin-bottom: 4px;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
     .container {
       padding: 16px;
     }
-
     .section-title {
       font-size: 13px;
       text-transform: uppercase;
@@ -81,36 +98,35 @@
       color: var(--text-muted);
       margin: 8px 0 12px 4px;
     }
-
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 14px;
       margin-bottom: 24px;
     }
-
     .card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 16px 12px;
+      padding: 20px 12px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       position: relative;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      transition: transform 0.12s ease;
+      border: 1.5px solid rgba(255, 255, 255, 0.05);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
     }
-
     .card:active {
       transform: scale(0.96);
     }
-
     .card.folder {
       background: linear-gradient(145deg, #1e293b, #172033);
       border-color: rgba(99, 102, 241, 0.25);
     }
-
+    .card.badge.completed {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(145deg, #1e293b, #132a27);
+    }
     .icon-box {
       width: 72px;
       height: 72px;
@@ -124,30 +140,52 @@
       overflow: hidden;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
-
     .card.folder .icon-box {
       border-radius: 20px;
     }
-
     .icon-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-
     .card-title {
       font-size: 15px;
       font-weight: 600;
       line-height: 1.3;
       word-break: break-word;
     }
-
     .card-sub {
       font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 4px;
+      font-weight: 600;
+      color: var(--success);
+      margin-top: 6px;
+      background: rgba(16, 185, 129, 0.12);
+      padding: 3px 10px;
+      border-radius: 99px;
     }
-
+    .check-btn {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.5);
+      color: transparent;
+      font-size: 15px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .card.badge.completed .check-btn {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+    }
     .delete-btn {
       position: absolute;
       top: 8px;
@@ -163,18 +201,15 @@
       align-items: center;
       justify-content: center;
     }
-
     .empty-state {
       text-align: center;
       padding: 60px 20px;
       color: var(--text-muted);
     }
-
     .empty-state .emoji {
       font-size: 48px;
       margin-bottom: 12px;
     }
-
     .bottom-bar {
       position: fixed;
       bottom: 0;
@@ -187,7 +222,6 @@
       gap: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
-
     .btn {
       flex: 1;
       border: none;
@@ -202,12 +236,10 @@
       justify-content: center;
       gap: 6px;
     }
-
     .btn.secondary {
       background: var(--surface);
       color: var(--text);
     }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -216,11 +248,9 @@
       align-items: flex-end;
       z-index: 50;
     }
-
     .modal-backdrop.open {
       display: flex;
     }
-
     .modal {
       background: var(--surface);
       width: 100%;
@@ -228,28 +258,23 @@
       padding: 24px 20px 32px;
       animation: slideUp 0.2s ease-out;
     }
-
     @keyframes slideUp {
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
     }
-
     .modal h2 {
       margin: 0 0 18px;
       font-size: 19px;
     }
-
     .form-group {
       margin-bottom: 16px;
     }
-
     .form-group label {
       display: block;
       font-size: 13px;
       color: var(--text-muted);
       margin-bottom: 8px;
     }
-
     input[type="text"], select {
       width: 100%;
       background: var(--bg);
@@ -260,13 +285,11 @@
       font-size: 16px;
       outline: none;
     }
-
     .icon-picker-row {
       display: flex;
       align-items: center;
       gap: 14px;
     }
-
     .preview-circle {
       width: 64px;
       height: 64px;
@@ -280,13 +303,11 @@
       flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
-
     .preview-circle img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-
     .file-label {
       flex: 1;
       background: var(--bg);
@@ -297,14 +318,12 @@
       font-size: 14px;
       color: var(--text);
     }
-
     .emoji-strip {
       display: flex;
       gap: 8px;
       overflow-x: auto;
       padding: 8px 0 4px;
     }
-
     .emoji-chip {
       background: var(--bg);
       border: none;
@@ -312,7 +331,6 @@
       padding: 8px 10px;
       font-size: 20px;
     }
-
     .modal-actions {
       display: flex;
       gap: 10px;
@@ -324,7 +342,15 @@
 
   <header>
     <button class="back-btn" id="backBtn" onclick="goHome()">←</button>
-    <h1 id="headerTitle">Мои Бейджи</h1>
+    <div class="header-info">
+      <h1 id="headerTitle">Мои Бейджи</h1>
+      <div class="header-progress" id="headerProgress">
+        <div class="header-progress-text" id="headerProgressText">Progress 0/0</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="headerProgressFill"></div>
+        </div>
+      </div>
+    </div>
   </header>
 
   <div class="container" id="appContent"></div>
@@ -340,7 +366,7 @@
 
       <div class="form-group">
         <label>Название</label>
-        <input type="text" id="itemName" placeholder="Например: Первый марафон" />
+        <input type="text" id="itemName" placeholder="Например: Первый бейдж" />
       </div>
 
       <div class="form-group">
@@ -368,7 +394,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'my_badges_pwa_v1';
+    const STORAGE_KEY = 'my_badges_pwa_v2';
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
       folders: [],
       badges: []
@@ -389,12 +415,14 @@
       const container = document.getElementById('appContent');
       const backBtn = document.getElementById('backBtn');
       const headerTitle = document.getElementById('headerTitle');
+      const headerProgress = document.getElementById('headerProgress');
       const newFolderBtn = document.getElementById('newFolderBtn');
 
       container.innerHTML = '';
 
       if (currentFolderId === null) {
         backBtn.style.display = 'none';
+        headerProgress.style.display = 'none';
         newFolderBtn.style.display = 'flex';
         headerTitle.textContent = 'Мои Бейджи';
 
@@ -404,7 +432,7 @@
           container.innerHTML = `
             <div class="empty-state">
               <div class="emoji">🏅</div>
-              <div>Пока нет ни одного бейджа.<br>Нажмите <b>«+ Бейдж»</b> снизу, чтобы создать первый!</div>
+              <div>Пока нет ни одного бейджа.<br>Нажмите <b>«+ Бейдж»</b> или <b>«Папка»</b> снизу!</div>
             </div>`;
           return;
         }
@@ -413,8 +441,10 @@
           container.innerHTML += `<div class="section-title">Папки</div><div class="grid" id="foldersGrid"></div>`;
           const fGrid = document.getElementById('foldersGrid');
           state.folders.forEach(folder => {
-            const count = state.badges.filter(b => b.folderId === folder.id).length;
-            fGrid.appendChild(createCard(folder, 'folder', `${count} шт.`));
+            const folderBadges = state.badges.filter(b => b.folderId === folder.id);
+            const doneCount = folderBadges.filter(b => b.done).length;
+            const totalCount = folderBadges.length;
+            fGrid.appendChild(createCard(folder, 'folder', `Progress ${doneCount}/${totalCount}`));
           });
         }
 
@@ -429,17 +459,23 @@
         const folder = state.folders.find(f => f.id === currentFolderId);
         if (!folder) return goHome();
 
+        const folderBadges = state.badges.filter(b => b.folderId === currentFolderId);
+        const doneCount = folderBadges.filter(b => b.done).length;
+        const totalCount = folderBadges.length;
+        const percent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
         backBtn.style.display = 'flex';
         newFolderBtn.style.display = 'none';
         headerTitle.textContent = folder.name;
-
-        const folderBadges = state.badges.filter(b => b.folderId === currentFolderId);
+        headerProgress.style.display = 'block';
+        document.getElementById('headerProgressText').textContent = `Progress ${doneCount}/${totalCount}`;
+        document.getElementById('headerProgressFill').style.width = `${percent}%`;
 
         if (folderBadges.length === 0) {
           container.innerHTML = `
             <div class="empty-state">
               <div class="emoji">📂</div>
-              <div>В этой папке пока пусто.<br>Добавьте сюда первый бейдж!</div>
+              <div>В этой папке пока пусто.<br>Нажмите <b>«+ Бейдж»</b>, чтобы добавить первый!</div>
             </div>`;
           return;
         }
@@ -454,13 +490,19 @@
 
     function createCard(item, type, subText = '') {
       const div = document.createElement('div');
-      div.className = `card ${type}`;
+      const isDone = type === 'badge' && item.done;
+      div.className = `card ${type} ${isDone ? 'completed' : ''}`;
 
       const iconHtml = item.icon.type === 'image'
         ? `<img src="${item.icon.value}" alt="" />`
         : item.icon.value;
 
+      const checkBtnHtml = type === 'badge'
+        ? `<button class="check-btn" onclick="toggleBadge(event, '${item.id}')">✓</button>`
+        : '';
+
       div.innerHTML = `
+        ${checkBtnHtml}
         <button class="delete-btn" onclick="deleteItem(event, '${type}', '${item.id}')">✕</button>
         <div class="icon-box">${iconHtml}</div>
         <div class="card-title">${escapeHtml(item.name)}</div>
@@ -472,8 +514,20 @@
           currentFolderId = item.id;
           render();
         };
+      } else {
+        div.onclick = (e) => toggleBadge(e, item.id);
       }
       return div;
+    }
+
+    function toggleBadge(event, id) {
+      event.stopPropagation();
+      const badge = state.badges.find(b => b.id === id);
+      if (badge) {
+        badge.done = !badge.done;
+        saveState();
+        render();
+      }
     }
 
     function goHome() {
@@ -578,7 +632,7 @@
         state.folders.push({ id, name, icon: selectedIcon });
       } else {
         const folderId = document.getElementById('folderSelect').value || null;
-        state.badges.push({ id, name, icon: selectedIcon, folderId });
+        state.badges.push({ id, name, icon: selectedIcon, folderId, done: false });
       }
 
       saveState();
