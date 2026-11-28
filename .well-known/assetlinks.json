@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.rewrite22.twa",
+        "sha256_cert_fingerprints": ["DB:06:01:0D:B3:62:DA:F9:C5:E9:2A:D5:15:4D:2D:70:A2:B9:49:52:EA:62:F7:B9:C2:B9:52:A4:0E:AE:3C:E0"]
+      }
+    }]
