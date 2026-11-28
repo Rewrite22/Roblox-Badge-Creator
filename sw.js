@@ -1,4 +1,4 @@
-const CACHE_NAME = 'badges-pwa-v3';
+const CACHE_NAME = 'badges-pwa-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
 
 self.addEventListener('install', e => {
